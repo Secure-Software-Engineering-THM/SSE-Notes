@@ -1,6 +1,6 @@
 packages:
-  - 'apps/*'
-  - 'packages/*'
+  - "apps/*"
+  - "packages/*"
 
 minimumReleaseAge: 1440 # 24h Cooldown for new releases
 blockExoticSubdeps: true
