@@ -1,0 +1,9 @@
+{
+  "name": "@SSE-Notes/api",
+  "private": true,
+  "scripts": {
+    "dev": "java -jar gradle/wrapper/gradle-wrapper.jar bootRun",
+    "build": "java -jar gradle/wrapper/gradle-wrapper.jar bootJar",
+    "test": "java -jar gradle/wrapper/gradle-wrapper.jar test"
+  }
+}
