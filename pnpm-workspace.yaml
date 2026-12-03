@@ -1,0 +1,15 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+minimumReleaseAge: 1440 # 24h Cooldown for new releases
+blockExoticSubdeps: true
+strictDepBuilds: true # Blocks unchecked build scripts
+
+# Explicitly allow nessessary build scripts
+allowBuilds:
+  esbuild: true
+
+supportedArchitectures:
+  os: [win32, linux, darwin]
+  cpu: [x64, arm64]
