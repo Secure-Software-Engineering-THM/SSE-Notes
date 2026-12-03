@@ -1,4 +1,5 @@
 {
+  "name": "sse-notes",
   "private": true,
   "scripts": {
     "build": "turbo --skip-infer run build",
@@ -6,8 +7,8 @@
     "dev": "turbo --skip-infer --ui=tui run dev",
     "lint": "turbo --skip-infer run lint",
     "test": "turbo --skip-infer run test",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
+    "format": "oxfmt && pnpm --filter @SSE-Notes/api format",
+    "format:check": "oxfmt --check && pnpm --filter @SSE-Notes/api format:check",
     "audit": "pnpm audit --audit-level=moderate",
     "sbom": "pnpm sbom --sbom-format cyclonedx --lockfile-only --out sbom.cdx.json"
   },
