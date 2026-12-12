@@ -19,6 +19,9 @@
         <module name="ParameterName" />
         <module name="TypeName" />
         <module name="UnusedImports" />
-        <module name="WhitespaceAround" />
+        <module name="WhitespaceAround">
+            <property name="allowEmptyMethods" value="true" />
+            <property name="allowEmptyTypes" value="true" />
+        </module>
     </module>
 </module>
