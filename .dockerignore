@@ -1,0 +1,16 @@
+.git
+.github
+.agent
+node_modules
+**/node_modules
+.pnpm-store
+**/.gradle
+**/build
+**/dist
+.turbo
+.vite
+.env
+.env.*
+!.env.example
+coverage
+**/*.log
