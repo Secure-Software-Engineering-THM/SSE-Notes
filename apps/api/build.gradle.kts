@@ -36,6 +36,10 @@ spotless {
 	java {
 		target("src/**/*.java")
 		googleJavaFormat("2.0.0")
+        }
+	format("checkstyleXml") {
+		target("config/checkstyle/**/*.xml")
+		endWithNewline()
 	}
 }
 
