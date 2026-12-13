@@ -5,8 +5,9 @@ COPY gradlew settings.gradle.kts build.gradle.kts ./
 COPY gradle ./gradle
 RUN chmod +x gradlew
 
+COPY config ./config
 COPY src ./src
-RUN ./gradlew --no-daemon bootJar
+RUN ./gradlew --no-daemon checkstyleMain checkstyleTest spotlessCheck bootJar
 
 FROM eclipse-temurin:21-jre
 WORKDIR /app

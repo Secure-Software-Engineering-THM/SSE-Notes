@@ -9,7 +9,9 @@ COPY apps/web/package.json ./apps/web/package.json
 RUN pnpm install --frozen-lockfile
 
 COPY . .
-RUN pnpm --filter @SSE-Notes/web build
+RUN pnpm exec oxfmt --check \
+    && pnpm --filter @SSE-Notes/web lint \
+    && pnpm --filter @SSE-Notes/web build
 
 FROM nginx:1.29-alpine
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
