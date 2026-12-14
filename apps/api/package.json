@@ -3,7 +3,11 @@
   "private": true,
   "scripts": {
     "dev": "java -jar gradle/wrapper/gradle-wrapper.jar bootRun",
-    "build": "java -jar gradle/wrapper/gradle-wrapper.jar bootJar",
-    "test": "java -jar gradle/wrapper/gradle-wrapper.jar test"
+    "build": "java -jar gradle/wrapper/gradle-wrapper.jar build",
+    "test": "java -jar gradle/wrapper/gradle-wrapper.jar test",
+    "lint": "java -jar gradle/wrapper/gradle-wrapper.jar checkstyleMain checkstyleTest",
+    "format": "java -jar gradle/wrapper/gradle-wrapper.jar spotlessApply",
+    "format:check": "java -jar gradle/wrapper/gradle-wrapper.jar spotlessCheck",
+    "check": "java -jar gradle/wrapper/gradle-wrapper.jar check"
   }
 }
