@@ -19,6 +19,16 @@ services:
     networks:
       - app
 
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    expose:
+      - "1025"
+    ports:
+      - "127.0.0.1:8025:8025"
+    networks:
+      - app
+
   api:
     build:
       context: ./apps/api
