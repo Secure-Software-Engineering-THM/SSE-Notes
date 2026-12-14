@@ -54,6 +54,6 @@ Chosen option: **Turborepo** (with strictly **local artifact caching** only).
   - Zero exposure to remote-cache confidentiality or poisoning risks.
 - **Negative:**
   - `apps/api` requires a minimal `package.json` shim to bridge Gradle tasks into the `pnpm`/Turborepo graph.
-  - Developers invoking root scripts require Node.js (`>22.0.0`) and `pnpm` (`12.0.0`) even when working exclusively on the Java backend (direct Gradle invocation in `apps/api` remains possible as a fallback).
+  - Developers invoking root scripts require Node.js (`>=24.0.0`) and `pnpm` (`12.0.0`) even when working exclusively on the Java backend (direct Gradle invocation in `apps/api` remains possible as a fallback).
   - No native Java/Gradle dependency-graph introspection in Turborepo; accurate input/output modeling and `--force` builds for releases remain a team responsibility.
   - Follow-up hardening required: replace `"turbo": "latest"` in root `package.json` with an exact pinned version.
