@@ -50,3 +50,15 @@ body:
       placeholder: "e.g., #12, docs/architecture.md"
     validations:
       required: false
+- type: checkboxes
+    id: terms
+    attributes:
+      label: Code of Conduct
+      description: By submitting this issue, you agree to follow our [Code of Conduct](https://github.com/Secure-Software-Engineering-THM/SSE-Notes/blob/main/CODE_OF_CONDUCT.md).
+      options:
+        - label: I have checked existing issues to make sure this report has not already been made
+          required: true
+        - label: I confirm that this report does not disclose any unpatched security vulnerabilities or sensitive credentials
+          required: true
+        - label: I agree to follow this project's Code of Conduct
+          required: true
