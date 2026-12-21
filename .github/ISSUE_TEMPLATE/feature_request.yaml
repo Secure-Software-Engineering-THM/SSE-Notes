@@ -7,7 +7,6 @@ body:
     attributes:
       value: |
         Use this template to propose a new feature or enhancement for the project.
-
   - type: dropdown
     id: component
     attributes:
@@ -64,7 +63,7 @@ body:
       description: Describe any alternative solutions or workarounds you have considered.
     validations:
       required: false
-- type: checkboxes
+  - type: checkboxes
     id: terms
     attributes:
       label: Code of Conduct

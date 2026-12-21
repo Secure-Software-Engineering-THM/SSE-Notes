@@ -7,7 +7,6 @@ body:
     attributes:
       value: |
         Use this template for general tasks, organizational topics, refactoring, or questions that don't fit Bug Report, Feature Request, or Documentation.
-
   - type: dropdown
     id: category
     attributes:
@@ -22,7 +21,6 @@ body:
         - Other
     validations:
       required: true
-
   - type: textarea
     id: summary
     attributes:
@@ -30,7 +28,6 @@ body:
       description: Provide all relevant context and details.
     validations:
       required: true
-
   - type: textarea
     id: action-items
     attributes:
@@ -41,7 +38,6 @@ body:
         - [ ] Step 2
     validations:
       required: false
-
   - type: textarea
     id: references
     attributes:
@@ -50,7 +46,7 @@ body:
       placeholder: "e.g., #12, docs/architecture.md"
     validations:
       required: false
-- type: checkboxes
+  - type: checkboxes
     id: terms
     attributes:
       label: Code of Conduct
