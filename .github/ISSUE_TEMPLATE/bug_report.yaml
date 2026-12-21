@@ -75,6 +75,7 @@ body:
         - Chrome
         - Safari
         - Microsoft Edge
+        - Other
         - Not applicable (e.g., backend, CLI, etc.)
     validations:
       required: false
