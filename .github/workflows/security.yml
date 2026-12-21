@@ -8,49 +8,47 @@ on:
     branches:
       - main
   schedule:
-    - cron: 0 3 * * * # every day at 3am
+    - cron: "0 3 * * *" # every day at 03:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions: {}
 
 jobs:
-  pnpm-audit:
-    name: pnpm Dependenciy Audit
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
+  # Public repo / GHAS only: uncomment once the repository is public.
+  # dependency-review:
+  #   name: PR Dependency Review
+  #   runs-on: ubuntu-26.04
+  #   timeout-minutes: 5
+  #   if: github.event_name == 'pull_request'
+  #   permissions:
+  #     contents: read
+  #     pull-requests: write
+  #   steps:
+  #     - name: Checkout repository
+  #       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+  #       with:
+  #         persist-credentials: false
+  #
+  #     - name: Run Dependency Review
+  #       uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+  #       with:
+  #         fail-on-severity: moderate
+  #         comment-summary-in-pr: on-failure
+
+  security-frontend:
+    name: Frontend Security
     permissions:
       contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
+      # security-events: write # Public repo / GHAS only (for SARIF upload)
+    uses: ./.github/workflows/_security-frontend.yml
 
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-
-      - name: Set up Node.js
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: "24"
-      - name: Run pnpm audit
-        run: pnpm run security:audit
-
-  depnendenciy-review:
-    name: PR Dependenciy Review
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    if: github.event_name == 'pull_request'
+  security-backend:
+    name: Backend Security
     permissions:
       contents: read
-      pull-requests: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Run Dependecy Review
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
-        with:
-          fail-on-severity: moderate
-          comment-summary-in-pr: on-failure
+      # security-events: write # Public repo / GHAS only (for SARIF upload)
+    uses: ./.github/workflows/_security-backend.yml

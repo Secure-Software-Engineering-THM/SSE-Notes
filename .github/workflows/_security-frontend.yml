@@ -1,0 +1,104 @@
+name: Frontend Security
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  pnpm-audit:
+    name: pnpm Dependency Audit
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Run pnpm audit
+        run: pnpm run security:audit
+
+  # Source: https://github.com/aquasecurity/trivy-action
+  trivy-frontend:
+    name: Trivy Frontend Scan
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      # security-events: write # Public repo / GHAS only
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Source: https://github.com/aquasecurity/trivy-action#skipping-setup-when-calling-trivy-action-multiple-times
+      - name: Generate Trivy SARIF report
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "vuln,secret"
+          skip-dirs: "apps/api,.git,.cache"
+          severity: "HIGH,CRITICAL" # Fails on HIGH and CRITICAL vulns/secrets
+          format: sarif
+          output: trivy-frontend.sarif
+          exit-code: 0
+
+      - name: Upload SARIF artifact
+        if: hashFiles('trivy-frontend.sarif') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: "trivy-frontend-sarif"
+          path: "trivy-frontend.sarif"
+          retention-days: 7
+
+      # Public repo / GHAS only: uncomment once the repository is public.
+      # Source: https://github.com/aquasecurity/trivy-action#using-trivy-with-github-code-scanning
+      # - name: Upload SARIF to GitHub Security tab
+      #   if: hashFiles('trivy-frontend.sarif') != ''
+      #   uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      #   with:
+      #     sarif_file: "trivy-frontend.sarif"
+      #     category: "trivy-frontend"
+
+      # Source: https://github.com/aquasecurity/trivy-action#skipping-setup-when-calling-trivy-action-multiple-times
+      - name: Enforce Trivy security gate
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          scanners: "vuln,secret"
+          skip-dirs: "apps/api,.git,.cache"
+          severity: "HIGH,CRITICAL"
+          format: "table"
+          output: "trivy-frontend.txt"
+          exit-code: "1"
+          skip-setup-trivy: true
+
+      # Source: https://github.com/aquasecurity/trivy-action#using-trivy-if-you-dont-have-code-scanning-enabled
+      - name: Publish Trivy summary
+        if: always()
+        run: |
+          if [[ -s trivy-frontend.txt ]]; then
+            {
+              echo "### Trivy Frontend Scan Output"
+              echo "<details><summary>Click to expand</summary>"
+              echo ""
+              echo '```terraform'
+              cat trivy-frontend.txt
+              echo '```'
+              echo "</details>"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
