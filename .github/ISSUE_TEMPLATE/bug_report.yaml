@@ -62,6 +62,7 @@ body:
         - macOS (Apple Silicon)
         - Linux
         - Docker Compose
+        - Other 
     validations:
       required: true
   - type: dropdown
