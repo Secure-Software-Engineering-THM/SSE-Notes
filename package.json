@@ -9,8 +9,8 @@
     "test": "turbo --skip-infer run test",
     "format": "oxfmt && pnpm --filter @SSE-Notes/api format",
     "format:check": "oxfmt --check && pnpm --filter @SSE-Notes/api format:check",
-    "audit": "pnpm audit --audit-level=moderate",
-    "sbom": "pnpm sbom --sbom-format cyclonedx --lockfile-only --out sbom.cdx.json"
+    "security:audit": "pnpm audit --audit-level=moderate",
+    "security:sbom": "pnpm sbom --sbom-format cyclonedx --lockfile-only --out sbom.cdx.json"
   },
   "devDependencies": {
     "oxfmt": "0.81.0",

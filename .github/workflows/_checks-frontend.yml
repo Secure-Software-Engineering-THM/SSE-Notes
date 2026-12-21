@@ -13,6 +13,7 @@ jobs:
       contents: read
     env:
       TURBO_TELEMETRY_DISABLED: "1"
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -32,22 +33,16 @@ jobs:
       - name: Cache Turborepo
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .turbo
-          key: turbo-frontend-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            turbo-frontend-${{ runner.os }}-
+          path: .turbo/cache
+          key: turbo-frontend-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: turbo-frontend-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}- turbo-frontend-${{ runner.os }}-
 
-      - name: Install dependencies from lockfile
-        run: pnpm install --frozen-lockfile
+      - name: Install dependencies
+        run: pnpm ci
 
       - name: Check formatting
         run: pnpm format:check
 
-      - name: Run linter
-        run: pnpm exec turbo --skip-infer run lint --filter='!@SSE-Notes/api'
-
-      - name: Run unit tests
-        run: pnpm exec turbo --skip-infer run test --filter='!@SSE-Notes/api'
-
-      - name: Build frontend
-        run: pnpm exec turbo --skip-infer run build --filter='!@SSE-Notes/api'
+      - name: Lint, typecheck, test & build frontend
+        run: pnpm exec turbo --skip-infer run lint test build --filter='!@SSE-Notes/api' --continue
+      
