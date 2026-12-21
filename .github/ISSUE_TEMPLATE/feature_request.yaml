@@ -1,0 +1,66 @@
+name: Feature Request
+description: Suggest a new feature, enhancement, or requirement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to propose a new feature or enhancement for the project.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Target Component
+      description: Which areas of the monorepo will this feature touch?
+      multiple: true
+      options:
+        - Frontend (apps/web)
+        - Backend (apps/api)
+        - API Contract / OpenAPI
+        - Security / Auth
+        - CI/CD & Deployment
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem Statement / Motivation
+      description: What problem does this feature solve or which project requirement does it fulfill?
+      placeholder: As a user, I want to... so that...
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Solution
+      description: Describe how the feature should work from a user and/or technical perspective.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Define clear, testable criteria for when this feature is considered done.
+      value: |
+        - [ ] Criterion 1
+        - [ ] Criterion 2
+        - [ ] Unit/Integration tests added
+    validations:
+      required: true
+  - type: textarea
+    id: security-considerations
+    attributes:
+      label: Security & Privacy Considerations
+      description: Are there any security risks (e.g., XSS, IDOR, data privacy) or mitigations to consider?
+      placeholder: e.g., Input validation, role checks, sanitizing...
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Describe any alternative solutions or workarounds you have considered.
+    validations:
+      required: false

@@ -1,0 +1,52 @@
+name: General Report
+description: Report a general issue, task, chore, or question that does not fit the other templates.
+title: "[General]: "
+labels: ["triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template for general tasks, organizational topics, refactoring, or questions that don't fit Bug Report, Feature Request, or Documentation.
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      description: Select the category that best describes this issue.
+      options:
+        - Question / Discussion
+        - Chore / Maintenance
+        - Refactoring
+        - Dependency Update / Audit
+        - Organization / Deadline
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Provide all relevant context and details.
+    validations:
+      required: true
+
+  - type: textarea
+    id: action-items
+    attributes:
+      label: Action Items / Checklist (optional)
+      description: List concrete next steps if applicable.
+      value: |
+        - [ ] Step 1
+        - [ ] Step 2
+    validations:
+      required: false
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Related Issues, PRs, or Links
+      description: Reference any related issues, pull requests, or external resources.
+      placeholder: "e.g., #12, docs/architecture.md"
+    validations:
+      required: false

@@ -1,0 +1,57 @@
+name: Documentation
+description: Report missing, outdated, or unclear documentation in the application.
+title: "[Docs]: "
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help us keep our documentation, ADRs and security guides up to date!
+  - type: dropdown
+    id: doc-type
+    attributes:
+      label: Documentation Area
+      description: Which part of the documentation is affected?
+      options:
+        - Architecture Decision Records (ADRs)
+        - Security & Thread Model
+        - Feature Documentation
+        - Setup / Readme / Developer Guide
+        - API Documentation
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: file-path
+    attributes:
+      label: Affected Files
+      description: Please provide the path to the affected file(s) in the repository.
+      placeholder: e.g., docs/adr/0001-example.md
+    validations:
+      required: false
+  - type: textarea
+    id: description
+    attributes:
+      label: What need to be updated?
+      description: Describe the missing, outdated, or unclear documentation.
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggestion for Improvement
+      description: If you have a suggestion for how to improve the documentation, please provide it here.
+    validations:
+      required: false
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Code of Conduct
+      description: By submitting this issue, you agree to follow our [Code of Conduct](https://github.com/Secure-Software-Engineering-THM/SSE-Notes/blob/main/CODE_OF_CONDUCT.md).
+      options:
+        - label: I have checked existing issues to make sure this bug has not already been reported
+          required: true
+        - label: I confirm that this report does not disclose any unpatched security vulnerabilities or sensitive credentials
+          required: true
+        - label: I agree to follow this project's Code of Conduct
+          required: true
