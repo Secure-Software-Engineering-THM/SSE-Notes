@@ -12,6 +12,23 @@ jobs:
     permissions:
       contents: read
 
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_RANDOM_ROOT_PASSWORD: "1"
+          MARIADB_DATABASE: sse_notes_test
+          MARIADB_USER: sse_notes_test
+          MARIADB_PASSWORD: ci_test_password
+        ports:
+          - 3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+          --health-start-period=15s
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -31,6 +48,10 @@ jobs:
 
       - name: Verify (Format, Lint, Tests)
         working-directory: apps/api
+        env:
+          SPRING_DATASOURCE_URL: jdbc:mariadb://127.0.0.1:${{ job.services.mariadb.ports['3306'] }}/sse_notes_test
+          SPRING_DATASOURCE_USERNAME: sse_notes_test
+          SPRING_DATASOURCE_PASSWORD: ci_test_password
         run: java -jar gradle/wrapper/gradle-wrapper.jar check --no-daemon
 
       - name: Build Backend
