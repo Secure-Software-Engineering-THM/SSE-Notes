@@ -27,12 +27,9 @@ jobs:
         run: git branch -f "$BASE_REF" "$BASE_SHA"
 
       - name: Set up pnpm and Node.js
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        uses: ./.github/actions/setup-pnpm
         with:
-          version: 12.0.0
-          runtime: node@24
-          cache: true
-          install: false
+          install: "false"
 
       - name: Compare frontend bundle size
         uses: preactjs/compressed-size-action@f322c295dde06a1cb7ccaef105732dd8a726d1d9 # v2.10.0

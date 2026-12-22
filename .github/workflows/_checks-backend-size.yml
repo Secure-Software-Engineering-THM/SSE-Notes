@@ -27,22 +27,13 @@ jobs:
         run: git branch -f "$BASE_REF" "$BASE_SHA"
 
       - name: Set up pnpm and Node.js
-        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        uses: ./.github/actions/setup-pnpm
         with:
-          version: 12.0.0
-          runtime: node@24
-          install: false
+          install: "false"
+          cache: "false"
 
-      - name: Set up Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 21
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-home-cache-cleanup: true
+      - name: Set up Java and Gradle
+        uses: ./.github/actions/setup-backend
 
       - name: Compare backend artifact size
         uses: preactjs/compressed-size-action@f322c295dde06a1cb7ccaef105732dd8a726d1d9 # v2.10.0

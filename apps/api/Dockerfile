@@ -3,7 +3,8 @@ WORKDIR /workspace
 
 COPY gradlew settings.gradle.kts build.gradle.kts ./
 COPY gradle ./gradle
-RUN chmod +x gradlew
+RUN chmod +x gradlew \
+    && ./gradlew --no-daemon dependencies
 
 COPY config ./config
 COPY src ./src

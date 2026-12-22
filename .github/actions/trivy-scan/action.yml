@@ -1,0 +1,124 @@
+name: Trivy Security Scan
+description: Run Trivy filesystem vulnerability and secret scan with SARIF artifact upload, optional CycloneDX SBOM generation, strict HIGH/CRITICAL gate, and step summary.
+
+inputs:
+  scan-ref:
+    description: Filesystem path to scan
+    required: true
+  skip-dirs:
+    description: Comma separated directories to skip
+    required: false
+    default: ""
+  sarif-file:
+    description: Output filename for SARIF report
+    required: true
+  sarif-artifact-name:
+    description: Artifact name for SARIF upload
+    required: true
+  table-file:
+    description: Output filename for table report
+    required: true
+  summary-title:
+    description: Heading for the GitHub step summary
+    required: true
+  sbom-scan-ref:
+    description: Optional path to generate a CycloneDX SBOM from
+    required: false
+    default: ""
+  sbom-file:
+    description: Output filename for CycloneDX SBOM
+    required: false
+    default: ""
+  sbom-artifact-name:
+    description: Artifact name for SBOM upload
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # Source: https://github.com/aquasecurity/trivy-action#skipping-setup-when-calling-trivy-action-multiple-times
+    - name: Generate Trivy SARIF report
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        scan-type: fs
+        scan-ref: ${{ inputs.scan-ref }}
+        scanners: vuln,secret
+        skip-dirs: ${{ inputs.skip-dirs }}
+        severity: HIGH,CRITICAL
+        hide-progress: true
+        format: sarif
+        output: ${{ inputs.sarif-file }}
+        exit-code: 0
+
+    - name: Upload SARIF artifact
+      if: hashFiles(inputs.sarif-file) != ''
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.sarif-artifact-name }}
+        path: ${{ inputs.sarif-file }}
+        retention-days: 7
+
+    # Public repo / GHAS only: uncomment once the repository is public.
+    # Source: https://github.com/aquasecurity/trivy-action#using-trivy-with-github-code-scanning
+    # - name: Upload SARIF to GitHub Security tab
+    #   if: hashFiles(inputs.sarif-file) != ''
+    #   uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+    #   with:
+    #     sarif_file: ${{ inputs.sarif-file }}
+    #     category: ${{ inputs.sarif-artifact-name }}
+
+    - name: Generate SBOM (CycloneDX)
+      if: inputs.sbom-scan-ref != ''
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        scan-type: fs
+        scan-ref: ${{ inputs.sbom-scan-ref }}
+        hide-progress: true
+        format: cyclonedx
+        output: ${{ inputs.sbom-file }}
+        exit-code: 0
+        skip-setup-trivy: true
+
+    - name: Upload SBOM artifact
+      if: inputs.sbom-scan-ref != ''
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.sbom-artifact-name }}
+        path: ${{ inputs.sbom-file }}
+        if-no-files-found: error
+        retention-days: 7
+
+    - name: Enforce Trivy security gate
+      uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+      with:
+        scan-type: fs
+        scan-ref: ${{ inputs.scan-ref }}
+        scanners: vuln,secret
+        skip-dirs: ${{ inputs.skip-dirs }}
+        severity: HIGH,CRITICAL
+        hide-progress: true
+        format: table
+        output: ${{ inputs.table-file }}
+        exit-code: 1
+        skip-setup-trivy: true
+
+    # Source: https://github.com/aquasecurity/trivy-action#using-trivy-if-you-dont-have-code-scanning-enabled
+    - name: Publish Trivy summary
+      if: always()
+      shell: bash
+      env:
+        TABLE_FILE: ${{ inputs.table-file }}
+        SUMMARY_TITLE: ${{ inputs.summary-title }}
+      run: |
+        if [[ -s "$TABLE_FILE" ]]; then
+          {
+            echo "### ${SUMMARY_TITLE}"
+            echo "<details><summary>Click to expand</summary>"
+            echo ""
+            echo '```terraform'
+            cat "$TABLE_FILE"
+            echo '```'
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi

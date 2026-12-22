@@ -42,3 +42,20 @@ jobs:
       contents: read
       pull-requests: write
     uses: ./.github/workflows/_checks-backend-size.yml
+
+  docker-build:
+    name: Docker Build Check
+    if: github.event_name == 'pull_request'
+    needs: [checks-frontend, checks-backend]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_docker-build.yml
+
+  docker-publish:
+    name: Docker Build & Publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks-frontend, checks-backend]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_docker-publish.yml

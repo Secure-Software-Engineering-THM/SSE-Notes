@@ -9,6 +9,7 @@ jobs:
   checks:
     name: Format, Lint, Test & Build
     runs-on: ubuntu-26.04
+    timeout-minutes: 15
     permissions:
       contents: read
 
@@ -35,25 +36,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: 21
+      - name: Set up Java and Gradle
+        uses: ./.github/actions/setup-backend
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          gradle-home-cache-cleanup: true
-
-      - name: Verify (Format, Lint, Tests)
+      - name: Verify (Format, Lint, Tests) and Build Backend
         working-directory: apps/api
         env:
           SPRING_DATASOURCE_URL: jdbc:mariadb://127.0.0.1:${{ job.services.mariadb.ports['3306'] }}/sse_notes_test
           SPRING_DATASOURCE_USERNAME: sse_notes_test
           SPRING_DATASOURCE_PASSWORD: ci_test_password
-        run: java -jar gradle/wrapper/gradle-wrapper.jar check --no-daemon
-
-      - name: Build Backend
-        working-directory: apps/api
-        run: java -jar gradle/wrapper/gradle-wrapper.jar bootJar --no-daemon
+        run: java -jar gradle/wrapper/gradle-wrapper.jar check bootJar --no-daemon
