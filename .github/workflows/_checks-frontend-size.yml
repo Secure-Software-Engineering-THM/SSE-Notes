@@ -1,0 +1,36 @@
+name: Frontend Bundle Size
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  compressed-size:
+    name: Frontend Bundle Size
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm and Node.js
+        uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+        with:
+          version: 12.0.0
+          runtime: node@24
+          cache: true
+          install: false
+
+      - name: Compare frontend bundle size
+        uses: preactjs/compressed-size-action@f322c295dde06a1cb7ccaef105732dd8a726d1d9 # v2
+        with:
+          install-script: pnpm install --frozen-lockfile --filter @SSE-Notes/web...
+          build-script: size:frontend
+          strip-hash: "\\.([A-Za-z0-9_-]{8})\\." # Ignore hash in the filename
+          comment-key: frontend-bundle

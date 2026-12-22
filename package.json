@@ -10,7 +10,9 @@
     "format": "oxfmt && pnpm --filter @SSE-Notes/api format",
     "format:check": "oxfmt --check && pnpm --filter @SSE-Notes/api format:check",
     "security:audit": "pnpm audit --audit-level=moderate",
-    "security:sbom": "pnpm sbom --sbom-format cyclonedx --lockfile-only --out sbom.cdx.json"
+    "security:sbom": "pnpm sbom --sbom-format cyclonedx --lockfile-only --out sbom.cdx.json",
+    "size:frontend": "pnpm --filter @SSE-Notes/web build",
+    "size:backend": "pnpm --filter @SSE-Notes/api exec java -jar gradle/wrapper/gradle-wrapper.jar clean bootJar --no-daemon"
   },
   "devDependencies": {
     "oxfmt": "0.81.0",

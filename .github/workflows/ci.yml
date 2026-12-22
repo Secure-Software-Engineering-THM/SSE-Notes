@@ -26,3 +26,19 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/_checks-backend.yml
+
+  frontend-size:
+    name: Frontend Bundle Size
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/_checks-frontend-size.yml
+
+  backend-size:
+    name: Backend Artifact Size
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/_checks-backend-size.yml
