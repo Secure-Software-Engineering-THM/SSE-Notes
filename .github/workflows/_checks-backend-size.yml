@@ -24,7 +24,9 @@ jobs:
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: git branch -f "$BASE_REF" "$BASE_SHA"
+        run: |
+          echo "ORIG_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git branch -f "$BASE_REF" "$BASE_SHA"
 
       - name: Set up pnpm and Node.js
         uses: ./.github/actions/setup-pnpm
@@ -45,3 +47,7 @@ jobs:
           compression: none
           strip-hash: "-(\\d+\\.\\d+\\.\\d+(?:-SNAPSHOT)?)\\.jar$" # Ignore version numbers in the filename
           comment-key: backend-jar
+
+      - name: Restore PR checkout for post-job actions
+        if: always() && env.ORIG_SHA != ''
+        run: git checkout --force "$ORIG_SHA"

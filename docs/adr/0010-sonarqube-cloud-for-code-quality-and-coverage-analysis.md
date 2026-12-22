@@ -32,8 +32,7 @@ The integration is structured into three parts:
 - **Reusable workflow (`.github/workflows/_sonarqube.yml`):**
   - Uses `permissions: {}` at workflow root and `contents: read` at job level (`ubuntu-26.04`, `timeout-minutes: 15`).
   - Checks out full git history (`actions/checkout` `v7.0.1`, SHA-pinned `3d3c42e5aac5ba805825da76410c181273ba90b1`, `fetch-depth: 0`, `persist-credentials: false`) for accurate blame and New Code analysis.
-  - Compiles backend classes (`compileJava compileTestJava --no-daemon` via `.github/actions/setup-backend`) so SonarQube's Java analyzer has full bytecode without re-running tests or requiring MariaDB.
-  - Downloads `backend-coverage` and `frontend-coverage` artifacts via `actions/download-artifact` (`v8.0.1`, SHA-pinned `3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c`), normalizes Vitest's workspace-relative LCOV paths (`SF:src/...` to `SF:apps/web/src/...`), caches `~/.sonar/cache` via `actions/cache` (`v6.1.0`, SHA-pinned `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`), and runs `SonarSource/sonarqube-scan-action` with `SONAR_TOKEN`, `-Dsonar.organization=secure-software-engineering-thm`, and `-Dsonar.projectKey=Secure-Software-Engineering-THM_SSE-Notes`.
+  - Downloads `backend-classes`, `backend-coverage`, and `frontend-coverage` artifacts via `actions/download-artifact` (`v8.0.1`, SHA-pinned `3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c`) so SonarQube's Java analyzer receives compiled bytecode without re-invoking Gradle or hitting Maven Central, normalizes Vitest's workspace-relative LCOV paths (`SF:src/...` to `SF:apps/web/src/...`), caches `~/.sonar/cache` via `actions/cache` (`v6.1.0`, SHA-pinned `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`), and runs `SonarSource/sonarqube-scan-action` with `SONAR_TOKEN`, `-Dsonar.organization=secure-software-engineering-thm`, and `-Dsonar.projectKey=Secure-Software-Engineering-THM_SSE-Notes`.
 - **Orchestrator wiring (`.github/workflows/ci.yml`):**
   - Runs `sonarqube` after `needs: [checks-frontend, checks-backend]` with `contents: read` and explicit `secrets: SONAR_TOKEN`.
   - Guards execution with `if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository` to prevent failures or secret exposure on external fork PRs.
@@ -43,7 +42,7 @@ The integration is structured into three parts:
 
 - **Defense-in-depth SAST + unified coverage:** Complements dependency/container scanning ([ADR 0007](0007-trivy-security-and-vulnerability-scanning.md)) and fast local linters ([ADR 0003](0003-oxlint-static-analysis.md), [ADR 0005](0005-checkstyle-and-spotless-for-java-backend-quality-checks.md)) with cross-file static security analysis, Security Hotspots, and combined Java + TypeScript coverage tracking in one dashboard.
 - **No custom CI reporting scripts:** Delegating PR decoration, coverage deltas, and Quality Gates to SonarQube Cloud removes custom Python/shell PR-comment logic and drops `pull-requests: write` permissions from both check jobs.
-- **Clean CI job separation:** Reusing `backend-coverage` and `frontend-coverage` artifacts avoids duplicating test execution or MariaDB service containers inside the SonarQube job while keeping fast bytecode compilation for Java analysis.
+- **Clean CI job separation:** Reusing `backend-classes`, `backend-coverage`, and `frontend-coverage` artifacts avoids duplicating Gradle compilation, test execution, MariaDB service containers, or Maven Central requests (preventing `429 Too Many Requests` rate limiting) inside the SonarQube job.
 
 ## Security Considerations
 
@@ -55,7 +54,7 @@ The integration is structured into three parts:
   - **`SONAR_TOKEN` credential exposure or misuse:** Mitigated by passing `SONAR_TOKEN` explicitly only to `_sonarqube.yml`, guarding `ci.yml` against fork PRs (`head.repo.full_name == github.repository`), setting `persist-credentials: false` on checkout, and scoping the token in SonarQube Cloud to analysis permissions only.
   - **Over-privileged CI workflows:** Mitigated by keeping `permissions: {}` at root and `contents: read` on `checks-frontend`, `checks-backend`, and `sonarqube` (PR decoration is handled by the SonarQube Cloud GitHub App rather than granting `pull-requests: write` to workflow steps).
   - **Third-party scanner container/action supply chain:** Mitigated by using the official vendor action `SonarSource/sonarqube-scan-action` pinned to immutable commit SHA `70bad232163b09d998ea0707ee80c0ec80798c16` (`v8.5.1`) and reviewing Dependabot updates.
-  - **Silent 0% coverage from path mismatches:** Mitigated by normalizing `apps/web/coverage/lcov.info` `SF:` prefixes to `apps/web/` and compiling `apps/api` classes (`sonar.java.binaries`) before scanning.
+  - **Silent 0% coverage from path mismatches:** Mitigated by normalizing `apps/web/coverage/lcov.info` `SF:` prefixes to `apps/web/` and passing compiled `apps/api` classes (`backend-classes` artifact for `sonar.java.binaries` and `sonar.java.test.binaries`) before scanning.
 
 ## Consequences
 
@@ -66,4 +65,4 @@ The integration is structured into three parts:
 - **Negative:**
   - Introduces an external SaaS dependency (`sonarcloud.io`) and requires configuring and rotating the `SONAR_TOKEN` secret.
   - External fork pull requests skip the `sonarqube` job (though they still run all frontend/backend tests, 80% coverage gates, and artifact uploads).
-  - Requires a lightweight `compileJava compileTestJava` step in `_sonarqube.yml` (mitigated by Gradle caching via `.github/actions/setup-backend`) so SonarQube receives Java bytecode.
+  - Uploads an extra short-lived `backend-classes` artifact (`retention-days: 1`) from `_checks-backend.yml` to pass compiled Java bytecode to `_sonarqube.yml`.
