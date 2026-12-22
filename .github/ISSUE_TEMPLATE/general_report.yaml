@@ -50,7 +50,7 @@ body:
       placeholder: "e.g., #12, docs/architecture.md"
     validations:
       required: false
-- type: checkboxes
+  - type: checkboxes
     id: terms
     attributes:
       label: Code of Conduct

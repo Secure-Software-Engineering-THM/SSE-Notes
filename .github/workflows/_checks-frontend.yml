@@ -41,4 +41,3 @@ jobs:
 
       - name: Lint, typecheck, test & build frontend
         run: pnpm exec turbo --skip-infer run lint test build --filter='!@SSE-Notes/api' --continue
-      
