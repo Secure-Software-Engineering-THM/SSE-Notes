@@ -2,7 +2,7 @@
 FROM node@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS build
 WORKDIR /workspace
 
-RUN npm install --global pnpm@12.30.1
+RUN npm install --global --ignore-scripts pnpm@12.30.1
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 COPY apps/api/package.json ./apps/api/package.json
