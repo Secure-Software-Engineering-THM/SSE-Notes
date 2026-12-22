@@ -14,7 +14,7 @@ RUN pnpm exec oxfmt --check \
     && pnpm --filter @SSE-Notes/web lint \
     && pnpm --filter @SSE-Notes/web build
 
-FROM nginx/nginx-unprivileged:1.29-alpine
+FROM nginx/nginx-unprivileged:1.30-alpine-slim@sha256:68069c02fe0c6c463c156022a2f082488504adef547c2423e94e01e1d92646fd
 COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
 USER 101
