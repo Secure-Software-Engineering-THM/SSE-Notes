@@ -26,6 +26,10 @@ inputs:
     description: Ignore vulnerabilities without an upstream fix
     required: false
     default: "false"
+  exit-code:
+    description: Exit code when findings match severity (1 to fail, 0 for advisory)
+    required: false
+    default: "1"
   sarif-file:
     description: Output filename for SARIF report
     required: true
@@ -107,6 +111,7 @@ runs:
         output: ${{ inputs.sbom-file }}
         exit-code: 0
         skip-setup-trivy: true
+        cache: false
 
     - name: Upload SBOM artifact
       if: inputs.sbom-scan-ref != '' || inputs.sbom-image-ref != ''
@@ -130,8 +135,9 @@ runs:
         hide-progress: true
         format: table
         output: ${{ inputs.table-file }}
-        exit-code: 1
+        exit-code: ${{ inputs.exit-code }}
         skip-setup-trivy: true
+        cache: false
 
     # Source: https://github.com/aquasecurity/trivy-action#using-trivy-if-you-dont-have-code-scanning-enabled
     - name: Publish Trivy summary
@@ -142,6 +148,7 @@ runs:
         SUMMARY_TITLE: ${{ inputs.summary-title }}
       run: |
         if [[ -s "$TABLE_FILE" ]]; then
+          cat "$TABLE_FILE"
           {
             echo "### ${SUMMARY_TITLE}"
             echo "<details><summary>Click to expand</summary>"

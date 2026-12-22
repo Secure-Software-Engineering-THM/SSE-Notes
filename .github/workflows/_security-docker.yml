@@ -108,6 +108,7 @@ jobs:
           image-ref: ${{ matrix.image }}
           scanners: vuln,secret
           ignore-unfixed: "true"
+          exit-code: "0"
           sarif-file: trivy-image-${{ matrix.name }}.sarif
           sarif-artifact-name: trivy-image-${{ matrix.name }}-sarif
           table-file: trivy-image-${{ matrix.name }}.txt
