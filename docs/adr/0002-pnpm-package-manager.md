@@ -18,7 +18,7 @@ The core question is: **Which JavaScript package manager provides the strongest 
 
 ## Decision
 
-Chosen option: **pnpm** (pinned to `pnpm@12.0.0` via `devEngines.packageManager` in root `package.json`, running on Node.js `>22.0.0`).
+Chosen option: **pnpm** (pinned to `pnpm@12.0.0` via `devEngines.packageManager` in root `package.json`, running on Node.js `>=24.0.0`).
 
 Workspace boundaries and security policies are centrally declared in `pnpm-workspace.yaml`:
 

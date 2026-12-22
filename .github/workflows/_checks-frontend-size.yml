@@ -1,0 +1,46 @@
+name: Frontend Bundle Size
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  compressed-size:
+    name: Frontend Bundle Size
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Prepare base branch reference
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          echo "ORIG_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git branch -f "$BASE_REF" "$BASE_SHA"
+
+      - name: Set up pnpm and Node.js
+        uses: ./.github/actions/setup-pnpm
+        with:
+          install: "false"
+
+      - name: Compare frontend bundle size
+        uses: preactjs/compressed-size-action@f322c295dde06a1cb7ccaef105732dd8a726d1d9 # v2.10.0
+        with:
+          install-script: pnpm install --frozen-lockfile --filter @SSE-Notes/web...
+          build-script: size:frontend
+          strip-hash: "-([A-Za-z0-9_-]{8})\\." # Ignore Vite content hash in the filename
+          comment-key: frontend-bundle
+
+      - name: Restore PR checkout for post-job actions
+        if: always() && env.ORIG_SHA != ''
+        run: git checkout --force "$ORIG_SHA"

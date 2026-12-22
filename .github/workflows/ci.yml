@@ -1,0 +1,71 @@
+name: CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  checks-frontend:
+    name: Frontend Checks
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_checks-frontend.yml
+
+  checks-backend:
+    name: Backend Checks
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_checks-backend.yml
+
+  sonarqube:
+    name: SonarQube Analysis
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: [checks-frontend, checks-backend]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_sonarqube.yml
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
+  frontend-size:
+    name: Frontend Bundle Size
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/_checks-frontend-size.yml
+
+  backend-size:
+    name: Backend Artifact Size
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/_checks-backend-size.yml
+
+  docker-build:
+    name: Docker Build Check
+    if: github.event_name == 'pull_request'
+    needs: [checks-frontend, checks-backend]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_docker-build.yml
+
+  docker-publish:
+    name: Docker Build & Publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [checks-frontend, checks-backend]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/_docker-publish.yml

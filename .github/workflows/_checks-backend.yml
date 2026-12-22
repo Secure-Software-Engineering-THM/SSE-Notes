@@ -1,0 +1,74 @@
+name: Backend Checks
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  checks:
+    name: Format, Lint, Test & Build
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_RANDOM_ROOT_PASSWORD: 1
+          MARIADB_DATABASE: sse_notes_test
+          MARIADB_USER: sse_notes_test
+          MARIADB_PASSWORD: ci_test_password
+        ports:
+          - 3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+          --health-start-period=15s
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java and Gradle
+        uses: ./.github/actions/setup-backend
+
+      - name: Verify (Format, Lint, Tests) and Build Backend
+        working-directory: apps/api
+        env:
+          SPRING_DATASOURCE_URL: jdbc:mariadb://127.0.0.1:${{ job.services.mariadb.ports['3306'] }}/sse_notes_test
+          SPRING_DATASOURCE_USERNAME: sse_notes_test
+          SPRING_DATASOURCE_PASSWORD: ci_test_password
+        run: java -jar gradle/wrapper/gradle-wrapper.jar check bootJar --no-daemon
+
+      - name: Upload backend coverage artifact
+        if: ${{ !cancelled() && hashFiles('apps/api/build/reports/jacoco/test/jacocoTestReport.xml') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-coverage
+          path: apps/api/build/reports/jacoco/test
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Upload backend compiled classes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-classes
+          path: apps/api/build/classes/java
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload backend test results
+        if: ${{ !cancelled() && hashFiles('apps/api/build/test-results/test/*.xml') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-test-results
+          path: apps/api/build/test-results/test
+          if-no-files-found: warn
+          retention-days: 1

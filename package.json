@@ -9,8 +9,10 @@
     "test": "turbo --skip-infer run test",
     "format": "oxfmt && pnpm --filter @SSE-Notes/api format",
     "format:check": "oxfmt --check && pnpm --filter @SSE-Notes/api format:check",
-    "audit": "pnpm audit --audit-level=moderate",
-    "sbom": "pnpm sbom --sbom-format cyclonedx --lockfile-only --out sbom.cdx.json"
+    "security:audit": "pnpm audit --audit-level=moderate",
+    "security:sbom": "pnpm sbom --sbom-format cyclonedx --lockfile-only --out sbom.cdx.json",
+    "size:frontend": "pnpm --filter @SSE-Notes/web build",
+    "size:backend": "pnpm --filter @SSE-Notes/api exec java -jar gradle/wrapper/gradle-wrapper.jar clean bootJar --no-daemon"
   },
   "devDependencies": {
     "oxfmt": "0.81.0",
@@ -19,10 +21,10 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.0.0"
+      "version": "12.30.1"
     }
   },
   "engines": {
-    "node": ">22.0.0"
+    "node": ">=24.0.0"
   }
 }

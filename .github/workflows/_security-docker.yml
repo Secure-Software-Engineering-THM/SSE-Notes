@@ -1,0 +1,115 @@
+name: Docker Security
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  trivy-config:
+    name: Trivy Misconfiguration Scan
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Trivy misconfiguration scan
+        uses: ./.github/actions/trivy-scan
+        with:
+          scan-type: config
+          scan-ref: .
+          scanners: ""
+          skip-dirs: .git,node_modules
+          sarif-file: trivy-docker-config.sarif
+          sarif-artifact-name: trivy-docker-config-sarif
+          table-file: trivy-docker-config.txt
+          summary-title: Trivy Misconfiguration Scan (HIGH/CRITICAL)
+
+  trivy-app-images:
+    name: Trivy Container Scan & SBOM (${{ matrix.service }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: api
+            context: ./apps/api
+            dockerfile: ./apps/api/Dockerfile
+          - service: web
+            context: .
+            dockerfile: ./apps/web/Dockerfile
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and load Docker image for scanning
+        uses: ./.github/actions/docker-image
+        with:
+          service: ${{ matrix.service }}
+          context: ${{ matrix.context }}
+          dockerfile: ${{ matrix.dockerfile }}
+          push: "false"
+          load: "true"
+          tags: sse-notes-${{ matrix.service }}:scan
+
+      - name: Run Trivy container image scan and SBOM generation
+        uses: ./.github/actions/trivy-scan
+        with:
+          scan-type: image
+          image-ref: sse-notes-${{ matrix.service }}:scan
+          scanners: vuln,secret
+          ignore-unfixed: "true"
+          sarif-file: trivy-image-${{ matrix.service }}.sarif
+          sarif-artifact-name: trivy-image-${{ matrix.service }}-sarif
+          table-file: trivy-image-${{ matrix.service }}.txt
+          summary-title: Trivy Container Scan - ${{ matrix.service }} (HIGH/CRITICAL)
+          sbom-scan-type: image
+          sbom-image-ref: sse-notes-${{ matrix.service }}:scan
+          sbom-file: sbom-container-${{ matrix.service }}.cdx.json
+          sbom-artifact-name: container-${{ matrix.service }}-sbom
+
+  trivy-compose-images:
+    name: Trivy Compose Image Scan (${{ matrix.name }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: db
+            image: mariadb:11.4
+          - name: mailpit
+            image: axllent/mailpit:v1.35.1
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run Trivy external image scan
+        uses: ./.github/actions/trivy-scan
+        with:
+          scan-type: image
+          image-ref: ${{ matrix.image }}
+          scanners: vuln,secret
+          ignore-unfixed: "true"
+          exit-code: "0"
+          sarif-file: trivy-image-${{ matrix.name }}.sarif
+          sarif-artifact-name: trivy-image-${{ matrix.name }}-sarif
+          table-file: trivy-image-${{ matrix.name }}.txt
+          summary-title: Trivy Compose Image Scan - ${{ matrix.name }} (HIGH/CRITICAL)

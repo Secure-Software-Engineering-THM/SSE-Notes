@@ -1,0 +1,41 @@
+name: Backend Security
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  # Source: https://github.com/aquasecurity/trivy-action
+  trivy-backend:
+    name: Trivy Backend Scan & SBOM Generation
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Java and Gradle
+        uses: ./.github/actions/setup-backend
+
+      - name: Build backend fat JAR
+        working-directory: apps/api
+        run: java -jar gradle/wrapper/gradle-wrapper.jar bootJar --no-daemon
+
+      - name: Run Trivy backend scan and SBOM generation
+        uses: ./.github/actions/trivy-scan
+        with:
+          scan-ref: apps/api
+          skip-dirs: apps/api/.gradle
+          sarif-file: trivy-backend.sarif
+          sarif-artifact-name: trivy-backend-sarif
+          table-file: trivy-backend.txt
+          summary-title: Trivy Backend Scan Output (HIGH/CRITICAL)
+          sbom-scan-ref: apps/api/build/libs
+          sbom-file: sbom-backend.cdx.json
+          sbom-artifact-name: backend-sbom

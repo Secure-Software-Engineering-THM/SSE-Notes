@@ -1,0 +1,41 @@
+name: Docker Build and Publish
+
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  build-and-publish:
+    name: Build & Publish (${{ matrix.service }})
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: api
+            context: ./apps/api
+            dockerfile: ./apps/api/Dockerfile
+          - service: web
+            context: .
+            dockerfile: ./apps/web/Dockerfile
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and push Docker image
+        uses: ./.github/actions/docker-image
+        with:
+          service: ${{ matrix.service }}
+          context: ${{ matrix.context }}
+          dockerfile: ${{ matrix.dockerfile }}
+          push: "true"
+          sbom: "true"
+          token: ${{ secrets.GITHUB_TOKEN }}
