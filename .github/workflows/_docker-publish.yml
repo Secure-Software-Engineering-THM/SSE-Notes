@@ -37,4 +37,5 @@ jobs:
           context: ${{ matrix.context }}
           dockerfile: ${{ matrix.dockerfile }}
           push: "true"
+          sbom: "true"
           token: ${{ secrets.GITHUB_TOKEN }}

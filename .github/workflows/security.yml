@@ -52,3 +52,10 @@ jobs:
       contents: read
       # security-events: write # Public repo / GHAS only (for SARIF upload)
     uses: ./.github/workflows/_security-backend.yml
+
+  security-docker:
+    name: Docker Security
+    permissions:
+      contents: read
+      # security-events: write # Public repo / GHAS only (for SARIF upload)
+    uses: ./.github/workflows/_security-docker.yml
