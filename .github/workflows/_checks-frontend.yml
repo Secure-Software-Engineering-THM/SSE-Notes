@@ -12,7 +12,7 @@ jobs:
     permissions:
       contents: read
     env:
-      TURBO_TELEMETRY_DISABLED: "1"
+      TURBO_TELEMETRY_DISABLED: 1
     timeout-minutes: 15
 
     steps:

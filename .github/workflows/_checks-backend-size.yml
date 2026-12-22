@@ -37,7 +37,7 @@ jobs:
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: 21
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
@@ -47,10 +47,10 @@ jobs:
       - name: Compare backend artifact size
         uses: preactjs/compressed-size-action@f322c295dde06a1cb7ccaef105732dd8a726d1d9 # v2.10.0
         with:
-          install-script: "echo No JavaScript dependencies to install"
+          install-script: echo No JavaScript dependencies to install
           build-script: size:backend
-          pattern: "apps/api/build/libs/api-*.jar"
-          exclude: "apps/api/build/libs/*-plain.jar"
-          compression: "none"
+          pattern: apps/api/build/libs/api-*.jar
+          exclude: apps/api/build/libs/*-plain.jar
+          compression: none
           strip-hash: "-(\\d+\\.\\d+\\.\\d+(?:-SNAPSHOT)?)\\.jar$" # Ignore version numbers in the filename
           comment-key: backend-jar
