@@ -27,6 +27,16 @@ jobs:
       contents: read
     uses: ./.github/workflows/_checks-backend.yml
 
+  sonarqube:
+    name: SonarQube Analysis
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: [checks-frontend, checks-backend]
+    permissions:
+      contents: read
+    uses: ./.github/workflows/_sonarqube.yml
+    secrets:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
   frontend-size:
     name: Frontend Bundle Size
     if: github.event_name == 'pull_request'

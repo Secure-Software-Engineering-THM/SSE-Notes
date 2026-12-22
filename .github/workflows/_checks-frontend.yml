@@ -38,3 +38,12 @@ jobs:
 
       - name: Lint, typecheck, test & build frontend
         run: pnpm exec turbo --skip-infer run lint test build --filter='!@SSE-Notes/api' --continue
+
+      - name: Upload frontend coverage artifact
+        if: ${{ !cancelled() && hashFiles('apps/web/coverage/lcov.info') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: frontend-coverage
+          path: apps/web/coverage
+          if-no-files-found: warn
+          retention-days: 7

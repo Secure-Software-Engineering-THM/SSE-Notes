@@ -13,7 +13,7 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "outputs": []
+      "outputs": ["coverage/**", "build/reports/jacoco/**"]
     },
     "lint": {
       "outputs": []

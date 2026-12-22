@@ -46,3 +46,12 @@ jobs:
           SPRING_DATASOURCE_USERNAME: sse_notes_test
           SPRING_DATASOURCE_PASSWORD: ci_test_password
         run: java -jar gradle/wrapper/gradle-wrapper.jar check bootJar --no-daemon
+
+      - name: Upload backend coverage artifact
+        if: ${{ !cancelled() && hashFiles('apps/api/build/reports/jacoco/test/jacocoTestReport.xml') != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-coverage
+          path: apps/api/build/reports/jacoco/test
+          if-no-files-found: warn
+          retention-days: 7
