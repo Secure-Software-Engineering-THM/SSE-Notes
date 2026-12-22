@@ -1,5 +1,5 @@
 name: Trivy Security Scan
-description: Run Trivy filesystem, container image, or misconfiguration scan with SARIF artifact upload, optional CycloneDX SBOM generation, strict HIGH/CRITICAL gate, and step summary.
+description: Run Trivy filesystem, container image, or misconfiguration scan with GitHub Code Scanning SARIF upload, SARIF artifact upload, optional CycloneDX SBOM generation, strict HIGH/CRITICAL gate, and step summary.
 
 inputs:
   scan-type:
@@ -90,14 +90,16 @@ runs:
         path: ${{ inputs.sarif-file }}
         retention-days: 7
 
-    # Public repo / GHAS only: uncomment once the repository is public.
     # Source: https://github.com/aquasecurity/trivy-action#using-trivy-with-github-code-scanning
-    # - name: Upload SARIF to GitHub Security tab
-    #   if: hashFiles(inputs.sarif-file) != ''
-    #   uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
-    #   with:
-    #     sarif_file: ${{ inputs.sarif-file }}
-    #     category: ${{ inputs.sarif-artifact-name }}
+    - name: Upload SARIF to GitHub Security tab
+      if: >-
+        hashFiles(inputs.sarif-file) != '' &&
+        (github.event_name != 'pull_request' ||
+        github.event.pull_request.head.repo.full_name == github.repository)
+      uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+      with:
+        sarif_file: ${{ inputs.sarif-file }}
+        category: ${{ inputs.sarif-artifact-name }}
 
     - name: Generate SBOM (CycloneDX)
       if: inputs.sbom-scan-ref != '' || inputs.sbom-image-ref != ''
