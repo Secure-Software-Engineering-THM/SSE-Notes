@@ -11,7 +11,9 @@
 
     <module name="TreeWalker">
         <module name="AvoidStarImport" />
-        <module name="EmptyLineSeparator" />
+        <module name="EmptyLineSeparator">
+            <property name="allowNoEmptyLineBetweenFields" value="true" />
+        </module>
         <module name="FinalLocalVariable" />
         <module name="MethodName" />
         <module name="NeedBraces" />
@@ -22,6 +24,7 @@
         <module name="WhitespaceAround">
             <property name="allowEmptyMethods" value="true" />
             <property name="allowEmptyTypes" value="true" />
+            <property name="allowEmptyConstructors" value="true" />
         </module>
     </module>
 </module>

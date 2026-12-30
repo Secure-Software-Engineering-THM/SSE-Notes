@@ -33,3 +33,7 @@ At the monorepo root, `pnpm format` and `pnpm format:check` also run Oxfmt for s
 ## Security scope
 
 These tools enforce formatting and selected source conventions. They are not security analyzers and do not replace security tests, dependency vulnerability scanning, or code review. Review version changes to the Gradle plugins and formatter as build-code changes.
+
+## Authentication
+
+See [AUTHENTICATION.md](AUTHENTICATION.md) for the backend API contract, database migrations and security configuration.

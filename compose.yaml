@@ -38,6 +38,12 @@ services:
       db:
         condition: service_healthy
     environment:
+      AUTH_JWT_SECRET: ${AUTH_JWT_SECRET:-}
+      AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
+      AUTH_PUBLIC_BASE_URL: ${AUTH_PUBLIC_BASE_URL:-http://localhost:3000}
+      AUTH_SMTP_HOST: ${AUTH_SMTP_HOST:-mailpit}
+      AUTH_SMTP_PORT: ${AUTH_SMTP_PORT:-1025}
+      AUTH_MAIL_FROM: ${AUTH_MAIL_FROM:-no-reply@sse-notes.invalid}
       SPRING_PROFILES_ACTIVE: docker
       SERVER_ADDRESS: 0.0.0.0
       SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/${MARIADB_DATABASE:?Copy .env.example to .env first}
