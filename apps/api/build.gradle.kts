@@ -19,13 +19,24 @@ repositories {
 	mavenCentral()
 }
 
+val mockitoAgent by configurations.creating {
+	isTransitive = false
+}
+
 dependencies {
+	mockitoAgent("org.mockito:mockito-core")
 	implementation("org.springframework.boot:spring-boot-starter-jdbc")
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
+	implementation("org.springframework.boot:spring-boot-starter-mail")
+	runtimeOnly("org.flywaydb:flyway-mysql")
 	implementation("org.springframework.boot:spring-boot-starter-security")
+	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
 	runtimeOnly("org.bouncycastle:bcprov-jdk18on:1.87")
 	runtimeOnly("org.mariadb.jdbc:mariadb-java-client")
+	testImplementation("org.springframework.boot:spring-boot-starter-test")
+	testImplementation("org.testcontainers:testcontainers")
 	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
@@ -55,4 +66,12 @@ tasks.withType<Checkstyle>().configureEach {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	jvmArgumentProviders.add(
+		org.gradle.process.CommandLineArgumentProvider {
+			listOf("-javaagent:${mockitoAgent.singleFile.absolutePath}")
+		}
+	)
+	testLogging {
+		events("failed", "standardOut", "standardError")
+	}
 }

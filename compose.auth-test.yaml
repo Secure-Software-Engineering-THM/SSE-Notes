@@ -1,0 +1,38 @@
+services:
+  db-test:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: sse_notes_test
+      MARIADB_USER: sse_notes_test
+      MARIADB_PASSWORD: test-only-password
+      MARIADB_ROOT_PASSWORD: test-only-root-password
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  mailpit-test:
+    image: axllent/mailpit:v1.35.1
+
+  api-test:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+      target: build
+    depends_on:
+      db-test:
+        condition: service_healthy
+      mailpit-test:
+        condition: service_started
+    environment:
+      TEST_DATABASE_URL: jdbc:mariadb://db-test:3306/sse_notes_test
+      TEST_DATABASE_USERNAME: sse_notes_test
+      TEST_DATABASE_PASSWORD: test-only-password
+      TEST_MAILPIT_URL: http://mailpit-test:8025
+      TEST_SMTP_HOST: mailpit-test
+      TEST_SMTP_PORT: "1025"
+    command: ["sh", "./gradlew", "--no-daemon", "test"]

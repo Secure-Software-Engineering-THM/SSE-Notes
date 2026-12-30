@@ -13,28 +13,64 @@ Docker Compose builds the API and frontend images from this repository's source.
 
 The source files are copied into the images during their Docker builds; Compose does not mount the source tree as a runtime volume. The image build also runs the configured formatter and linter checks before producing the application images. After changing application code or a Dockerfile, rebuild with `docker compose up --build`. Use `docker compose build --no-cache` if you intentionally need to rebuild without the build cache. The frontend build context is the repository root so pnpm can see the workspace manifests and lockfile; the API build context is limited to `apps/api` and includes its Checkstyle configuration.
 
-The only persistent volume is `mariadb_data`, which contains database files. `database/init/` is mounted read-only into MariaDB's initialization directory. MariaDB executes SQL files there only when it initializes an empty data directory. At present, that directory contains a README and no SQL schema, so no application tables are created yet.
+The only persistent volume is `mariadb_data`, which contains database files. `database/init/` is mounted read-only into MariaDB's initialization directory. MariaDB executes SQL files there only when it initializes an empty data directory. The API applies its own Flyway migrations after connecting to MariaDB.
 
 ## Start the application
 
 1. Copy `.env.example` to `.env` and replace both example passwords with different local development passwords. Do not commit `.env`.
-2. From the repository root, run `docker compose up --build`.
-3. Open `http://localhost:3000`.
-4. Open `http://localhost:8025` to inspect messages captured by Mailpit.
+2. Generate a JWT key with `openssl rand -base64 32` and put it in `AUTH_JWT_SECRET` in `.env`. Keep the key secret.
+3. From the repository root, run `docker compose up --build`.
+4. Open `http://localhost:3000`.
+5. Open `http://localhost:8025` to inspect messages captured by Mailpit.
 
 Compose builds Linux images for the platform selected by Docker Engine. The project is currently intended for the group's x86-64 development systems; no multi-platform build matrix is configured. The database data is stored in the named `mariadb_data` volume and survives container rebuilds. The database and API have no published host ports; services communicate over the private Compose network. Nginx serves the frontend on `127.0.0.1:3000` and forwards `/api/` requests to the API container. Mailpit's web UI is published only on `127.0.0.1:8025`; its SMTP port is available to other Compose services on the private network as `mailpit:1025` and is not published to the host.
 
-Mailpit is a local development SMTP sink. It captures messages for inspection and does not deliver them to external mail servers. The application does not currently have outbound email functionality wired to Mailpit; when that feature is implemented, configure its SMTP host as `mailpit` and port as `1025`. The SMTP service uses no authentication or encryption by default, so keep it on the private Compose network. The web UI also has no authentication configured and is therefore bound to loopback only. No persistent Mailpit data volume is configured; do not rely on captured messages surviving container recreation.
+Mailpit is a local development SMTP sink. The API sends account verification
+and password reset links to `mailpit:1025`. Mailpit captures them for inspection
+and does not deliver them externally. Its SMTP service has no authentication
+or encryption by default. Keep it on the private Compose network. The web UI
+has no authentication configured and is bound to loopback only. No persistent
+Mailpit data volume is configured.
 
-The API connects to MariaDB over the private Compose network. SQL scripts added under `database/init/` are executed only when MariaDB initializes an empty data volume. For ongoing schema changes, add versioned migrations to the backend once the persistence layer and initial schema are defined; rebuilding an image does not reset a populated database volume.
+The API connects to MariaDB over the private Compose network. SQL scripts added under `database/init/` are executed only when MariaDB initializes an empty data volume. The backend applies versioned Flyway migrations at startup; rebuilding an image does not reset a populated database volume.
 
 ## Security baseline status
 
-The API currently fails closed: all backend routes are denied until the team selects and implements an authentication strategy. CSRF protection and Spring Security's default response headers are enabled; browser login and HTTP Basic are disabled. The backend exposes an Argon2id `PasswordEncoder` bean for a future local-account implementation, but it does not yet register users, authenticate them, or store password hashes. Nginx adds baseline security headers to frontend responses. This local stack has no TLS termination and is not a production deployment configuration.
+The API uses short-lived signed JWT access tokens and rotating refresh tokens.
+Only explicitly permitted authentication routes are public. The refresh token
+is stored in an HttpOnly cookie and protected by CSRF checks. See
+`apps/api/AUTHENTICATION.md` for the API contract, token lifetime, key
+configuration and revocation limits. Nginx adds baseline security headers to
+frontend responses. This local stack has no TLS termination and is not a
+production deployment configuration.
+
+Nginx omits query strings and request headers from access logs and applies
+per-address limits to authentication endpoints. Login has a stricter limit.
+Clients sharing an address share the limit. When adding another reverse proxy,
+configure trusted client IP handling before relying on per-address limits.
+Other log sources may still contain request details, so never put credentials
+in URLs.
+
+## Authentication integration tests
+
+From the repository root, run the isolated tests with
+
+```bash
+docker compose -p sse-notes-auth-test -f compose.auth-test.yaml up --build --abort-on-container-exit --exit-code-from api-test
+```
+
+The test environment uses a temporary MariaDB database and a private Mailpit
+instance to verify token operations and email delivery. Remove the test
+containers afterwards with
+
+```bash
+docker compose -p sse-notes-auth-test -f compose.auth-test.yaml down
+```
 
 ## Stop the application
 
 - `docker compose down` stops and removes the containers while keeping database data.
 - `docker compose down --volumes` also deletes database data. Use this only when intentionally resetting the local database.
 
-The API has JDBC connectivity but the application does not yet define tables or repository code. Authentication services such as Keycloak and a reverse proxy for deployment are not part of this local development stack yet.
+The local stack uses the application's own authentication service. Keycloak
+and production TLS termination are not configured in this Compose setup.
